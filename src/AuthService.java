@@ -8,10 +8,10 @@ public class AuthService {
         String password = Input.text("Password: ");
 
         String sql = "SELECT user_id, username, role, member_id FROM users "
-                   + "WHERE username = ? AND password = ?";
+                + "WHERE username = ? AND password = ?";
 
         try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, username);
             ps.setString(2, PasswordUtil.hash(password));
 
@@ -21,7 +21,7 @@ public class AuthService {
                     Integer memberId = rs.wasNull() ? null : memberIdValue;
                     System.out.println("\nWelcome, " + rs.getString("username") + "!");
                     return new User(rs.getInt("user_id"), rs.getString("username"),
-                                    rs.getString("role"), memberId);
+                            rs.getString("role"), memberId);
                 }
             }
             System.out.println("Incorrect username or password.");

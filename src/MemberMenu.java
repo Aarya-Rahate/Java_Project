@@ -18,18 +18,38 @@ public class MemberMenu {
 
             int choice = Input.integer("Choose: ");
             switch (choice) {
-                case 1: viewProfile(user.memberId); break;
-                case 2: viewPlans(); break;
-                case 3: viewMemberships(user.memberId); break;
-                case 4: addWorkout(user.memberId); break;
-                case 5: viewWorkouts(user.memberId); break;
-                case 6: addFitnessRecord(user.memberId); break;
-                case 7: viewFitnessRecords(user.memberId); break;
-                case 8: viewPayments(user.memberId); break;
-                case 0: running = false; break;
-                default: System.out.println("Invalid choice.");
+                case 1:
+                    viewProfile(user.memberId);
+                    break;
+                case 2:
+                    viewPlans();
+                    break;
+                case 3:
+                    viewMemberships(user.memberId);
+                    break;
+                case 4:
+                    addWorkout(user.memberId);
+                    break;
+                case 5:
+                    viewWorkouts(user.memberId);
+                    break;
+                case 6:
+                    addFitnessRecord(user.memberId);
+                    break;
+                case 7:
+                    viewFitnessRecords(user.memberId);
+                    break;
+                case 8:
+                    viewPayments(user.memberId);
+                    break;
+                case 0:
+                    running = false;
+                    break;
+                default:
+                    System.out.println("Invalid choice.");
             }
-            if (running) Input.pause();
+            if (running)
+                Input.pause();
         }
     }
 
@@ -48,33 +68,42 @@ public class MemberMenu {
                     System.out.println("Join date: " + rs.getDate("join_date"));
                 }
             }
-        } catch (Exception e) { System.out.println("Error: " + e.getMessage()); }
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 
     private static void viewPlans() {
         String sql = "SELECT * FROM membership_plans ORDER BY plan_id";
-        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (Connection con = DBConnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
             System.out.println("\nPlan ID | Name | Months | Price");
-            while (rs.next()) System.out.printf("%d | %s | %d | %.2f%n",
-                rs.getInt("plan_id"), rs.getString("plan_name"),
-                rs.getInt("duration_months"), rs.getDouble("price"));
-        } catch (Exception e) { System.out.println("Error: " + e.getMessage()); }
+            while (rs.next())
+                System.out.printf("%d | %s | %d | %.2f%n",
+                        rs.getInt("plan_id"), rs.getString("plan_name"),
+                        rs.getInt("duration_months"), rs.getDouble("price"));
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 
     private static void viewMemberships(int memberId) {
         String sql = "SELECT m.membership_id, p.plan_name, m.start_date, m.end_date, m.status "
-                   + "FROM memberships m JOIN membership_plans p ON m.plan_id=p.plan_id "
-                   + "WHERE m.member_id=? ORDER BY m.membership_id DESC";
+                + "FROM memberships m JOIN membership_plans p ON m.plan_id=p.plan_id "
+                + "WHERE m.member_id=? ORDER BY m.membership_id DESC";
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, memberId);
             try (ResultSet rs = ps.executeQuery()) {
                 System.out.println("\nMembership | Plan | Start | End | Status");
-                while (rs.next()) System.out.printf("%d | %s | %s | %s | %s%n",
-                    rs.getInt("membership_id"), rs.getString("plan_name"),
-                    rs.getDate("start_date"), rs.getDate("end_date"), rs.getString("status"));
+                while (rs.next())
+                    System.out.printf("%d | %s | %s | %s | %s%n",
+                            rs.getInt("membership_id"), rs.getString("plan_name"),
+                            rs.getDate("start_date"), rs.getDate("end_date"), rs.getString("status"));
             }
-        } catch (Exception e) { System.out.println("Error: " + e.getMessage()); }
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 
     private static void addWorkout(int memberId) {
@@ -84,11 +113,16 @@ public class MemberMenu {
         LocalDate date = Input.date("Workout date");
         String sql = "INSERT INTO workouts(member_id, workout_type, duration, calories_burned, workout_date) VALUES(?,?,?,?,?)";
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, memberId); ps.setString(2, type); ps.setInt(3, duration);
+            ps.setInt(1, memberId);
+            ps.setString(2, type);
+            ps.setInt(3, duration);
             ps.setBigDecimal(4, new java.math.BigDecimal(String.valueOf(calories)));
-            ps.setDate(5, Date.valueOf(date)); ps.executeUpdate();
+            ps.setDate(5, Date.valueOf(date));
+            ps.executeUpdate();
             System.out.println("Workout saved.");
-        } catch (Exception e) { System.out.println("Could not save workout: " + e.getMessage()); }
+        } catch (Exception e) {
+            System.out.println("Could not save workout: " + e.getMessage());
+        }
     }
 
     private static void viewWorkouts(int memberId) {
@@ -97,11 +131,14 @@ public class MemberMenu {
             ps.setInt(1, memberId);
             try (ResultSet rs = ps.executeQuery()) {
                 System.out.println("\nID | Type | Minutes | Calories | Date");
-                while (rs.next()) System.out.printf("%d | %s | %d | %.2f | %s%n",
-                    rs.getInt("workout_id"), rs.getString("workout_type"),
-                    rs.getInt("duration"), rs.getDouble("calories_burned"), rs.getDate("workout_date"));
+                while (rs.next())
+                    System.out.printf("%d | %s | %d | %.2f | %s%n",
+                            rs.getInt("workout_id"), rs.getString("workout_type"),
+                            rs.getInt("duration"), rs.getDouble("calories_burned"), rs.getDate("workout_date"));
             }
-        } catch (Exception e) { System.out.println("Error: " + e.getMessage()); }
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 
     private static void addFitnessRecord(int memberId) {
@@ -113,9 +150,12 @@ public class MemberMenu {
             ps.setInt(1, memberId);
             ps.setBigDecimal(2, new java.math.BigDecimal(String.valueOf(weight)));
             ps.setBigDecimal(3, new java.math.BigDecimal(String.valueOf(height)));
-            ps.setDate(4, Date.valueOf(date)); ps.executeUpdate();
+            ps.setDate(4, Date.valueOf(date));
+            ps.executeUpdate();
             System.out.println("Fitness measurement saved as a new record.");
-        } catch (Exception e) { System.out.println("Could not save measurement: " + e.getMessage()); }
+        } catch (Exception e) {
+            System.out.println("Could not save measurement: " + e.getMessage());
+        }
     }
 
     private static void viewFitnessRecords(int memberId) {
@@ -124,25 +164,31 @@ public class MemberMenu {
             ps.setInt(1, memberId);
             try (ResultSet rs = ps.executeQuery()) {
                 System.out.println("\nID | Weight(kg) | Height(cm) | Date");
-                while (rs.next()) System.out.printf("%d | %.2f | %.2f | %s%n",
-                    rs.getInt("record_id"), rs.getDouble("weight"),
-                    rs.getDouble("height"), rs.getDate("record_date"));
+                while (rs.next())
+                    System.out.printf("%d | %.2f | %.2f | %s%n",
+                            rs.getInt("record_id"), rs.getDouble("weight"),
+                            rs.getDouble("height"), rs.getDate("record_date"));
             }
-        } catch (Exception e) { System.out.println("Error: " + e.getMessage()); }
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 
     private static void viewPayments(int memberId) {
         String sql = "SELECT p.payment_id, p.amount, p.payment_date, p.payment_method, p.payment_status, p.membership_id "
-                   + "FROM payments p JOIN memberships m ON p.membership_id=m.membership_id "
-                   + "WHERE m.member_id=? ORDER BY p.payment_date DESC";
+                + "FROM payments p JOIN memberships m ON p.membership_id=m.membership_id "
+                + "WHERE m.member_id=? ORDER BY p.payment_date DESC";
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, memberId);
             try (ResultSet rs = ps.executeQuery()) {
                 System.out.println("\nPayment | Membership | Amount | Date | Method | Status");
-                while (rs.next()) System.out.printf("%d | %d | %.2f | %s | %s | %s%n",
-                    rs.getInt("payment_id"), rs.getInt("membership_id"), rs.getDouble("amount"),
-                    rs.getDate("payment_date"), rs.getString("payment_method"), rs.getString("payment_status"));
+                while (rs.next())
+                    System.out.printf("%d | %d | %.2f | %s | %s | %s%n",
+                            rs.getInt("payment_id"), rs.getInt("membership_id"), rs.getDouble("amount"),
+                            rs.getDate("payment_date"), rs.getString("payment_method"), rs.getString("payment_status"));
             }
-        } catch (Exception e) { System.out.println("Error: " + e.getMessage()); }
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 }
